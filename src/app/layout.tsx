@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Instrument_Sans, Spline_Sans_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -44,6 +45,7 @@ export default function RootLayout({
       </head>
       <body className="bg-surface text-on-surface font-body antialiased selection:bg-accent-soft selection:text-on-accent-soft overflow-x-hidden">
         <div className="overflow-x-hidden w-full">{children}</div>
+        <Analytics />
       </body>
     </html>
   );
