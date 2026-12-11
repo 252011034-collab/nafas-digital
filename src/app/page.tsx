@@ -1,15 +1,18 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/HeroSection";
 import { StatsSection } from "@/components/StatsSection";
 import { HowItWorksSection } from "@/components/HowItWorksSection";
+import { RegionExplorerSection } from "@/components/RegionExplorerSection";
 import { TreePassportPreview } from "@/components/TreePassportPreview";
 import type { Condition, MonitoringItem } from "@/components/TreePassportPreview";
+import { DonationSection } from "@/components/DonationSection";
 import { PartnersSection } from "@/components/PartnersSection";
 import { Footer } from "@/components/Footer";
-import { LaporTumbuhModal } from "@/components/LaporTumbuhModal";
+import { DonasiModal } from "@/components/DonasiModal";
 import { Toast } from "@/components/Toast";
 
 const DEFAULT_MONITORING: MonitoringItem[] = [
@@ -18,17 +21,17 @@ const DEFAULT_MONITORING: MonitoringItem[] = [
     height: "85",
     condition: "Sehat",
     notes: "Tajuk daun rimbun, batang kokoh.",
-    photoSrc: "/images/timeline_bulan_6.jpg",
+    photoSrc: "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=600&q=80",
   },
 ];
 
 export default function Home() {
   const [passportId, setPassportId] = useState("ND-2027-001");
-  const [passportStatus, setPassportStatus] = useState<Condition>("Sehat");
-  const [passportPhoto, setPassportPhoto] = useState("/images/tree_passport_sample.jpg");
-  const [monitoringItems, setMonitoringItems] = useState<MonitoringItem[]>(DEFAULT_MONITORING);
-  const [isLaporOpen, setIsLaporOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState("Laporan berhasil dikirim!");
+  const [passportStatus] = useState<Condition>("Sehat");
+  const [passportPhoto] = useState("https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1000&q=80");
+  const [monitoringItems] = useState<MonitoringItem[]>(DEFAULT_MONITORING);
+  const [isDonasiOpen, setIsDonasiOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState("Terima kasih! Donasi dicatat.");
   const [toastVisible, setToastVisible] = useState(false);
   const [heroSearchValue, setHeroSearchValue] = useState("");
   const [searchFeedback, setSearchFeedback] = useState("");
@@ -57,81 +60,53 @@ export default function Home() {
     window.requestAnimationFrame(() => scrollToPassport());
   };
 
+  const handleSelectRegion = (regionName: string) => {
+    setSearchFeedback(`Wilayah ${regionName} dipilih. Memuat spesimen representatif...`);
+    handleSearch("ND-2027-001");
+  };
+
   const handlePreviewSample = () => {
     handleSearch("ND-2027-001");
   };
 
-  const handleOpenLapor = () => {
-    setIsLaporOpen(true);
-  };
-
-  const handleCloseLapor = () => {
-    setIsLaporOpen(false);
-  };
-
-  const handleSubmitReport = (data: {
-    treeId: string;
-    height: string;
-    condition: Condition;
-    notes: string;
-    photoDataUrl: string;
-  }) => {
-    setPassportId(data.treeId);
-    setPassportStatus(data.condition);
-    if (data.photoDataUrl) {
-      setPassportPhoto(data.photoDataUrl);
-    }
-
-    const newItem: MonitoringItem = {
-      id: `report-${Date.now()}`,
-      height: data.height,
-      condition: data.condition,
-      notes: data.notes,
-      photoSrc: data.photoDataUrl || "/images/timeline_bulan_6.jpg",
-      isNew: true,
-    };
-
-    setMonitoringItems((prev) => [newItem, ...prev]);
-    setIsLaporOpen(false);
-    showToast("Laporan berhasil dikirim!");
-    window.requestAnimationFrame(() => scrollToPassport());
-  };
-
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar onOpenLapor={handleOpenLapor} />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-[#F6F5F0] text-[#16211A] overflow-x-clip">
+        <Navbar />
 
-      <main className="flex-1">
-        <HeroSection
-          searchValue={heroSearchValue}
-          onSearchValueChange={setHeroSearchValue}
-          onSearch={handleSearch}
-          feedback={searchFeedback}
+        <main className="flex-1">
+          <HeroSection
+            searchValue={heroSearchValue}
+            onSearchValueChange={setHeroSearchValue}
+            onSearch={handleSearch}
+            onOpenDonasi={() => setIsDonasiOpen(true)}
+            feedback={searchFeedback}
+          />
+          <StatsSection />
+          <HowItWorksSection />
+          <RegionExplorerSection onSelectRegion={handleSelectRegion} />
+          <TreePassportPreview
+            cardRef={passportRef}
+            passportId={passportId}
+            passportStatus={passportStatus}
+            passportPhoto={passportPhoto}
+            monitoringItems={monitoringItems}
+            onPreviewSample={handlePreviewSample}
+          />
+          <DonationSection onOpenDonasi={() => setIsDonasiOpen(true)} />
+          <PartnersSection />
+        </main>
+
+        <Footer />
+
+        <Toast message={toastMessage} visible={toastVisible} />
+
+        <DonasiModal
+          isOpen={isDonasiOpen}
+          onClose={() => setIsDonasiOpen(false)}
+          onSuccess={showToast}
         />
-        <StatsSection />
-        <HowItWorksSection />
-        <TreePassportPreview
-          cardRef={passportRef}
-          passportId={passportId}
-          passportStatus={passportStatus}
-          passportPhoto={passportPhoto}
-          monitoringItems={monitoringItems}
-          onPreviewSample={handlePreviewSample}
-          onOpenLapor={handleOpenLapor}
-        />
-        <PartnersSection />
-      </main>
-
-      <Footer />
-
-      <Toast message={toastMessage} visible={toastVisible} />
-
-      <LaporTumbuhModal
-        isOpen={isLaporOpen}
-        defaultTreeId={passportId}
-        onClose={handleCloseLapor}
-        onSubmitReport={handleSubmitReport}
-      />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }

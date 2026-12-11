@@ -593,6 +593,36 @@ export const adminService = {
     return created;
   },
 
+  async createDonation(input: {
+    donorName: string;
+    phone: string;
+    regionId: string;
+    quantity: number;
+    proofImage?: string;
+    note?: string;
+  }): Promise<Donation> {
+    const db = readDb();
+    const region = db.regions.find((item) => item.id === input.regionId) ?? db.regions[0];
+    const quantity = Math.max(1, Math.floor(input.quantity || 1));
+    const donation: Donation = {
+      id: `don-${Date.now()}`,
+      donorName: input.donorName.trim(),
+      phone: input.phone.trim(),
+      regionId: region?.id ?? input.regionId,
+      regionName: region?.name ?? "Lereng Gunung Arjuno",
+      quantity,
+      amount: quantity * 150000,
+      status: "Menunggu Verifikasi",
+      proofImage: input.proofImage || PROOF_PHOTO,
+      createdAt: todayIso(),
+      treeIds: [],
+      note: input.note?.trim() || undefined,
+    };
+    db.donations = [donation, ...db.donations];
+    writeDb(db);
+    return donation;
+  },
+
   async rejectDonation(id: string): Promise<Donation> {
     const db = readDb();
     const donation = db.donations.find((item) => item.id === id);

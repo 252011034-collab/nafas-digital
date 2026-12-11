@@ -1,57 +1,48 @@
+"use client";
+
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
+
 export function PartnersSection() {
+  const partners = [
+    "Institut Asia",
+    "Cempaka Foundation",
+    "Bumi Baik",
+    "Kelompok Tani Gunung Arjuno",
+  ];
+
   return (
-    <section id="tentang" aria-labelledby="partners-heading" className="py-10 md:py-16">
+    <section id="tentang" aria-labelledby="partners-heading" className="py-20 md:py-28 border-t border-[#16211A]/15 bg-[#F6F5F0]">
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 xl:px-16">
-        <div className="text-center max-w-xl mx-auto mb-8">
+        <ScrollReveal className="text-center max-w-xl mx-auto mb-12">
           <h2
             id="partners-heading"
-            className="font-headline text-headline-md text-on-surface text-balance"
+            className="font-display text-2xl sm:text-3xl text-[#16211A] tracking-tight font-bold"
             data-design-text-token="headline-md"
           >
             Mitra &amp; Kolaborasi
           </h2>
           <p
-            className="font-body text-sm sm:text-body-md text-on-surface-variant mt-2 text-pretty"
+            className="font-body text-base text-[#4A5550] mt-3"
             data-design-text-token="body-md"
           >
             Dibangun bersama akademisi, lembaga konservasi, dan penggerak petani lokal.
           </p>
-        </div>
+        </ScrollReveal>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 items-stretch">
-          <div className="w-full h-full rounded-md bg-surface-container-low border border-outline-variant/40 px-4 py-4 lg:py-5 flex items-center justify-center gap-2.5 text-center min-w-0">
-            <span className="material-symbols-outlined text-primary shrink-0" aria-hidden="true">
-              school
-            </span>
-            <span className="font-headline text-sm sm:text-label-lg text-on-surface break-words" data-design-text-token="label-lg">
-              Institut Asia
-            </span>
+        <ScrollReveal delay={0.1}>
+          <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#16211A]/15 border-y border-[#16211A]/15 py-8">
+            {partners.map((partner, index) => (
+              <div
+                key={partner}
+                className={`py-6 md:py-4 px-6 text-center flex items-center justify-center font-display text-base md:text-lg text-[#16211A] font-semibold tracking-tight ${
+                  index === 0 ? "md:pl-0" : ""
+                } ${index === partners.length - 1 ? "md:pr-0" : ""}`}
+              >
+                {partner}
+              </div>
+            ))}
           </div>
-          <div className="w-full h-full rounded-md bg-surface-container-low border border-outline-variant/40 px-4 py-4 lg:py-5 flex items-center justify-center gap-2.5 text-center min-w-0">
-            <span className="material-symbols-outlined text-primary shrink-0" aria-hidden="true">
-              spa
-            </span>
-            <span className="font-headline text-sm sm:text-label-lg text-on-surface break-words" data-design-text-token="label-lg">
-              Cempaka Foundation
-            </span>
-          </div>
-          <div className="w-full h-full rounded-md bg-surface-container-low border border-outline-variant/40 px-4 py-4 lg:py-5 flex items-center justify-center gap-2.5 text-center min-w-0">
-            <span className="material-symbols-outlined text-primary shrink-0" aria-hidden="true">
-              public
-            </span>
-            <span className="font-headline text-sm sm:text-label-lg text-on-surface break-words" data-design-text-token="label-lg">
-              Bumi Baik
-            </span>
-          </div>
-          <div className="w-full h-full rounded-md bg-surface-container-low border border-outline-variant/40 px-4 py-4 lg:py-5 flex items-center justify-center gap-2.5 text-center min-w-0">
-            <span className="material-symbols-outlined text-primary shrink-0" aria-hidden="true">
-              landscape
-            </span>
-            <span className="font-headline text-sm sm:text-label-lg text-on-surface break-words" data-design-text-token="label-lg">
-              Kelompok Tani Gunung Arjuno
-            </span>
-          </div>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

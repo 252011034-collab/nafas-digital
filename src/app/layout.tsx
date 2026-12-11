@@ -42,8 +42,8 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
         />
       </head>
-      <body className="bg-surface text-on-surface font-body antialiased selection:bg-accent-soft selection:text-on-accent-soft overflow-x-hidden">
-        <div className="overflow-x-hidden w-full">{children}</div>
+      <body className="bg-surface text-on-surface font-body antialiased selection:bg-accent-soft selection:text-on-accent-soft overflow-x-clip">
+        <div className="overflow-x-clip w-full">{children}</div>
       </body>
     </html>
   );
