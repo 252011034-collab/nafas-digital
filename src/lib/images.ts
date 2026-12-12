@@ -4,8 +4,8 @@ export const VIDEOS = {
 
 export const IMAGES = {
   hero: "https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?auto=format&fit=crop&w=1800&q=85", // Misty mountain forest / tree planting
-  howItWorks1: "https://images.unsplash.com/photo-1592417817098-8f3d691a4bf5?auto=format&fit=crop&w=1200&q=80", // Hands planting sapling in rich soil
-  howItWorks2: "https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=1200&q=80", // Wooden tag / scanning nature
+  howItWorks1: "/images/Planting Hope in Charred Earth.webp", // Hands planting sapling in rich soil
+  howItWorks2: "/images/Scanning Hope in a Regrowing Forest.webp", // Wooden tag / scanning nature
   howItWorks3: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80", // Lush growing young trees
   regions: {
     arjuno: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80", // Gunung Arjuno peak
