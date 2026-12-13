@@ -88,12 +88,12 @@ export default function Home() {
     }
   };
 
-  const handleSelectRegion = async (regionId: string, regionName: string) => {
+  const handleSelectRegion = async (region_id: string, regionName: string) => {
     setPassportLoading(true);
     setPassportError("");
     try {
       const trees = await adminService.getTrees();
-      const regionTree = trees.find((item) => item.regionId === regionId);
+      const regionTree = trees.find((item) => item.region_id === region_id);
       if (!regionTree) {
         setSearchFeedback(`Belum ada pohon terdaftar di ${regionName}.`);
       } else {
@@ -149,3 +149,4 @@ export default function Home() {
     </MotionConfig>
   );
 }
+

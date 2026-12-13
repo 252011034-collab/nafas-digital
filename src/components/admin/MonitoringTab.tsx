@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { adminService, formatDateLabel } from "@/lib/adminService";
-import type { Condition, MonitoringEntry, Tree } from "@/types/admin";
+import type { Condition, TreeView, TreeUpdate } from "@/types/admin";
 import {
   Badge,
   EmptyState,
@@ -16,8 +16,8 @@ const CONDITIONS: Condition[] = ["Sehat", "Butuh Perawatan", "Mati / Perlu Ganti
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 export function MonitoringTab() {
-  const [trees, setTrees] = useState<Tree[]>([]);
-  const [entries, setEntries] = useState<MonitoringEntry[] | null>(null);
+  const [trees, setTrees] = useState<TreeView[]>([]);
+  const [entries, setEntries] = useState<TreeUpdate[] | null>(null);
   const [treeId, setTreeId] = useState("");
   const [height, setHeight] = useState("");
   const [condition, setCondition] = useState<Condition>("Sehat");
@@ -87,11 +87,11 @@ export function MonitoringTab() {
     setBusy(true);
     try {
       await adminService.addMonitoring({
-        treeId,
-        heightCm: heightValue,
+        tree_id: treeId,
+        height_cm: heightValue,
         condition,
         notes,
-        photoSrc: photoDataUrl,
+        photo_url: photoDataUrl,
       });
       await load();
       setHeight("");
@@ -112,9 +112,9 @@ export function MonitoringTab() {
     }
   }
 
-  async function handleDelete(entry: MonitoringEntry) {
+  async function handleDelete(entry: TreeUpdate) {
     const ok = window.confirm(
-      `Hapus laporan ${entry.treeId} tanggal ${formatDateLabel(entry.date)}?`,
+      `Hapus laporan ${entry.tree_id} tanggal ${formatDateLabel(entry.created_at)}?`,
     );
     if (!ok) return;
     try {
@@ -167,7 +167,7 @@ export function MonitoringTab() {
               ) : (
                 trees.map((tree) => (
                   <option key={tree.id} value={tree.id}>
-                    {tree.id} — {tree.species}
+                    {tree.id} — {tree.species_name}
                   </option>
                 ))
               )}
@@ -274,11 +274,11 @@ export function MonitoringTab() {
                   key={entry.id}
                   className="rounded-lg bg-surface-container-low border border-outline-variant/40 p-3.5 flex gap-3 items-start"
                 >
-                  {entry.photoSrc ? (
+                  {entry.photo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={entry.photoSrc}
-                      alt={`Foto monitoring ${entry.treeId}`}
+                      src={entry.photo_url}
+                      alt={`Foto monitoring ${entry.tree_id}`}
                       className="w-20 h-20 rounded-sm object-cover shrink-0 bg-surface-container border border-outline-variant/30"
                     />
                   ) : null}
@@ -286,17 +286,17 @@ export function MonitoringTab() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="min-w-0">
                         <p className="font-mono text-mono-sm text-on-surface tabular-nums">
-                          {entry.treeId}
+                          {entry.tree_id}
                         </p>
                         <p className="font-body text-label-sm text-on-surface-variant">
-                          {formatDateLabel(entry.date)} • {entry.recordedBy}
+                          {formatDateLabel(entry.created_at)}
                         </p>
                       </div>
                       <Badge tone={statusTone(entry.condition)}>{entry.condition}</Badge>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center rounded-full bg-accent-soft text-on-accent-soft px-2.5 py-0.5 font-mono text-mono-sm tabular-nums">
-                        {entry.heightCm} cm
+                        {entry.height_cm} cm
                       </span>
                       <button
                         type="button"
@@ -322,3 +322,4 @@ export function MonitoringTab() {
     </div>
   );
 }
+

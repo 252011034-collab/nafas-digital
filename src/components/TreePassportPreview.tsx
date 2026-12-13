@@ -87,10 +87,10 @@ export function TreePassportPreview({
                 >
                   <div className="lg:col-span-7 flex flex-col gap-4">
                     <div className="relative overflow-hidden rounded-md bg-[#16211A] aspect-[4/3] border border-[#16211A]/10">
-                      {tree.photoSrc ? (
+                      {tree.initial_photo_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={tree.photoSrc}
+                          src={tree.initial_photo_url}
                           alt={`Spesimen ${tree.id}`}
                           className="w-full h-full object-cover transition-transform duration-700 ease-out hover:scale-105"
                         />
@@ -128,10 +128,10 @@ export function TreePassportPreview({
                               key={item.id}
                               className="p-3 bg-[#F6F5F0] border border-[#16211A]/10 rounded-sm flex items-center gap-3"
                             >
-                              {item.photoSrc ? (
+                              {item.photo_url ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
-                                  src={item.photoSrc}
+                                  src={item.photo_url}
                                   alt="Pemantauan"
                                   className="w-12 h-12 object-cover rounded-sm shrink-0"
                                 />
@@ -139,7 +139,7 @@ export function TreePassportPreview({
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center justify-between">
                                   <span className="font-mono text-xs text-[#16211A] font-bold">
-                                    {item.heightCm} cm
+                                    {item.height_cm} cm
                                   </span>
                                   <span className="font-mono text-[10px] text-[#2E4A36]">
                                     ● {item.condition}
@@ -169,21 +169,21 @@ export function TreePassportPreview({
                       </div>
 
                       <h3 className="font-display text-3xl text-[#16211A] font-bold tracking-tight">
-                        {tree.species}
+                        {tree.species_name}
                       </h3>
-                      <p className="font-body text-base italic text-[#4A5550] mt-1">{tree.latin}</p>
+                      <p className="font-body text-base italic text-[#4A5550] mt-1">{tree.scientific_name}</p>
                     </div>
 
                     <dl className="flex flex-col divide-y divide-[#16211A]/15 text-sm font-body">
                       <div className="py-3 flex justify-between gap-4">
                         <dt className="text-[#4A5550]">Koordinat GPS</dt>
                         <dd className="font-mono text-[#16211A] text-right">
-                          {tree.lat}, {tree.lng}
+                          {tree.latitude}, {tree.longitude}
                         </dd>
                       </div>
                       <div className="py-3 flex justify-between gap-4">
                         <dt className="text-[#4A5550]">Donatur / Kontributor</dt>
-                        <dd className="text-[#16211A] font-medium text-right">{tree.donor}</dd>
+                        <dd className="text-[#16211A] font-medium text-right">{tree.donor_name}</dd>
                       </div>
                       <div className="py-3 flex justify-between gap-4">
                         <dt className="text-[#4A5550]">Zona Penanaman</dt>
@@ -192,7 +192,7 @@ export function TreePassportPreview({
                       <div className="py-3 flex justify-between gap-4">
                         <dt className="text-[#4A5550]">Tanggal Tanam</dt>
                         <dd className="font-mono text-[#16211A] text-right">
-                          {formatDateLabel(tree.plantedAt)}
+                          {formatDateLabel(tree.planted_date)}
                         </dd>
                       </div>
                       <div className="py-3 flex justify-between gap-4">
@@ -210,3 +210,4 @@ export function TreePassportPreview({
     </section>
   );
 }
+

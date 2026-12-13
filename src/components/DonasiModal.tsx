@@ -23,7 +23,6 @@ export function DonasiModal({ isOpen, onClose, onSuccess }: DonasiModalProps) {
   const [regionId, setRegionId] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [proofImage, setProofImage] = useState("");
-  const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -70,18 +69,16 @@ export function DonasiModal({ isOpen, onClose, onSuccess }: DonasiModalProps) {
     setSubmitting(true);
     try {
       await adminService.createDonation({
-        donorName,
-        phone,
-        regionId,
-        quantity,
-        proofImage: proofImage || undefined,
-        note,
+        donor_name: donorName,
+        whatsapp: phone,
+        region_id: regionId,
+        tree_count: quantity,
+        proof_url: proofImage || undefined,
       });
       setDonorName("");
       setPhone("");
       setQuantity(1);
       setProofImage("");
-      setNote("");
       onClose();
       onSuccess("Terima kasih! Donasi dicatat dan menunggu verifikasi.");
     } catch (err) {
@@ -243,19 +240,6 @@ export function DonasiModal({ isOpen, onClose, onSuccess }: DonasiModalProps) {
                   />
                 </label>
               </div>
-
-              <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-widest text-[#4A5550]">
-                  Pesan / Dedikasi (Opsional)
-                </span>
-                <textarea
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  rows={2}
-                  placeholder="Contoh: Atas nama Keluarga Besar..."
-                  className="rounded-sm border border-[#16211A]/15 bg-[#F6F5F0] px-3.5 py-2 font-body text-sm text-[#16211A] focus:border-[#16211A] focus:ring-0 outline-none"
-                />
-              </label>
 
               {error && (
                 <p className="font-mono text-xs text-error" role="alert">

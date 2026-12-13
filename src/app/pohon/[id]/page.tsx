@@ -17,7 +17,7 @@ export default function PohonDetailPage() {
   const [tree, setTree] = useState<TreeWithProgress | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [toast, setToast] = useState("");
-  const [officerPin, setOfficerPin] = useState("");
+  const officerPin = process.env.NEXT_PUBLIC_OFFICER_PIN || "";
   const [laporOpen, setLaporOpen] = useState(false);
 
   useEffect(() => {
@@ -29,9 +29,6 @@ export default function PohonDetailPage() {
     }).catch(() => {
       if (alive) setLoaded(true);
     });
-    adminService.getSettings().then((settings) => {
-      if (alive) setOfficerPin(settings.officerPin);
-    }).catch(() => undefined);
     return () => {
       alive = false;
     };
@@ -45,11 +42,11 @@ export default function PohonDetailPage() {
     photoSrc: string;
   }) {
     await adminService.addMonitoring({
-      treeId: data.treeId,
-      heightCm: data.height,
+      tree_id: data.treeId,
+      height_cm: data.height,
       condition: data.condition,
       notes: data.notes,
-      photoSrc: data.photoSrc,
+      photo_url: data.photoSrc,
     });
     const refreshed = await adminService.getPublicTree(data.treeId);
     if (refreshed) setTree(refreshed);
@@ -94,7 +91,7 @@ export default function PohonDetailPage() {
     );
   }
 
-  const mapsUrl = `https://maps.google.com/?q=${tree.lat},${tree.lng}`;
+  const mapsUrl = `https://maps.google.com/?q=${tree.latitude},${tree.longitude}`;
 
   return (
     <div className="min-h-screen flex flex-col gap-5 max-w-3xl mx-auto bg-surface">
@@ -153,10 +150,10 @@ export default function PohonDetailPage() {
           <article className="rounded-xl bg-surface-container-lowest border border-outline-variant/50 p-4 shadow-sm flex flex-col gap-4">
             <div className="relative overflow-hidden rounded-md bg-surface-container">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {tree.photoSrc ? (
+              {tree.initial_photo_url ? (
                 <img
-                  src={tree.photoSrc}
-                  alt={`Pohon ${tree.species} ${tree.id} di ${tree.regionName}`}
+                  src={tree.initial_photo_url}
+                  alt={`Pohon ${tree.species_name} ${tree.id} di ${tree.regionName}`}
                   className="w-full aspect-[4/3] object-cover"
                 />
               ) : (
@@ -186,9 +183,9 @@ export default function PohonDetailPage() {
                   id="passport-species-heading"
                   className="font-headline text-headline-md text-on-surface"
                 >
-                  {tree.species}
+                  {tree.species_name}
                 </h1>
-                <p className="font-body text-body-md text-on-surface-variant italic">{tree.latin}</p>
+                <p className="font-body text-body-md text-on-surface-variant italic">{tree.scientific_name}</p>
               </div>
 
               <div className="flex items-center gap-2 pt-2 border-t border-outline-variant/40">
@@ -200,7 +197,7 @@ export default function PohonDetailPage() {
                   favorite
                 </span>
                 <p className="font-body text-body-md text-on-surface-variant">
-                  Diadopsi oleh: <strong className="font-semibold text-on-surface">{tree.donor}</strong>
+                  Diadopsi oleh: <strong className="font-semibold text-on-surface">{tree.donor_name}</strong>
                 </p>
               </div>
             </div>
@@ -221,7 +218,7 @@ export default function PohonDetailPage() {
                 </span>
               </div>
               <p className="font-body text-body-md text-on-surface tabular-nums">
-                {formatDateLabel(tree.plantedAt)}
+                {formatDateLabel(tree.planted_date)}
               </p>
             </article>
 
@@ -243,7 +240,7 @@ export default function PohonDetailPage() {
                 </span>
               </div>
               <p className="font-mono text-mono-md text-on-surface tabular-nums">
-                {tree.co2KgPerYear} kg/th
+                15 kg/th
               </p>
             </article>
 
@@ -269,7 +266,7 @@ export default function PohonDetailPage() {
                 <p className="font-body text-body-md text-on-surface-variant">{tree.regionName}</p>
               </div>
               <span className="inline-flex items-center gap-1 rounded-full bg-surface-container px-3 py-1 font-mono text-mono-sm text-on-surface tabular-nums shrink-0">
-                {tree.lat}, {tree.lng}
+                {tree.latitude}, {tree.longitude}
               </span>
             </div>
 
@@ -330,27 +327,27 @@ export default function PohonDetailPage() {
                     aria-hidden="true"
                   />
                   <article className="rounded-md bg-surface-container-lowest border border-outline-variant/50 p-4 shadow-sm flex gap-3.5 items-start">
-                    {entry.photoSrc ? (
+                    {entry.photo_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={entry.photoSrc}
-                        alt={`Foto ${tree.species} pada ${formatDateLabel(entry.date)}`}
+                        src={entry.photo_url}
+                        alt={`Foto ${tree.species_name} pada ${formatDateLabel(entry.created_at)}`}
                         className="w-16 h-16 rounded-sm object-cover shrink-0 bg-surface-container"
                       />
                     ) : null}
                     <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-headline text-title-md text-on-surface">
-                          {formatDateLabel(entry.date)}
+                          {formatDateLabel(entry.created_at)}
                         </span>
                         <Badge tone={statusTone(entry.condition)}>{entry.condition}</Badge>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center rounded-full bg-accent-soft text-on-accent-soft px-2.5 py-0.5 font-mono text-mono-sm tabular-nums">
-                          {entry.heightCm} cm
+                          {entry.height_cm} cm
                         </span>
                         <span className="font-body text-label-sm text-on-surface-variant">
-                          oleh {entry.recordedBy}
+                          Laporan lapangan
                         </span>
                       </div>
                       <p className="font-body text-body-md text-on-surface-variant text-pretty">
@@ -369,7 +366,7 @@ export default function PohonDetailPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button
             type="button"
-            onClick={() => setToast(`Menyiapkan E-Sertifikat adopsi untuk ${tree.donor}...`)}
+            onClick={() => setToast(`Menyiapkan E-Sertifikat adopsi untuk ${tree.donor_name}...`)}
             className="inline-flex items-center justify-center gap-2 rounded-full bg-accent text-on-accent px-5 py-3 font-headline text-label-lg transition-transform duration-state-change ease-state-change hover:opacity-90 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <span className="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">
@@ -401,3 +398,5 @@ export default function PohonDetailPage() {
     </div>
   );
 }
+
+

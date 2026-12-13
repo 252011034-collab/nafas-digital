@@ -8,7 +8,7 @@ import type { Region } from "@/types/admin";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
 interface RegionExplorerSectionProps {
-  onSelectRegion: (regionId: string, regionName: string) => void;
+  onSelectRegion: (region_id: string, regionName: string) => void;
 }
 
 const REGION_IMAGES = [
@@ -33,7 +33,7 @@ export function RegionExplorerSection({ onSelectRegion }: RegionExplorerSectionP
         if (!alive) return;
         const counts: Record<string, number> = {};
         for (const tree of treeList) {
-          counts[tree.regionId] = (counts[tree.regionId] || 0) + 1;
+          counts[tree.region_id] = (counts[tree.region_id] || 0) + 1;
         }
         setRegions(regionList);
         setTreeCounts(counts);
@@ -104,7 +104,7 @@ export function RegionExplorerSection({ onSelectRegion }: RegionExplorerSectionP
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={REGION_IMAGES[index % REGION_IMAGES.length]}
+                  src={region.image_url || REGION_IMAGES[index % REGION_IMAGES.length]}
                   alt={`Kawasan konservasi ${region.name}`}
                   className="absolute inset-0 w-full h-full object-cover opacity-75 transition-transform duration-700 ease-out group-hover:scale-105"
                 />
@@ -112,7 +112,7 @@ export function RegionExplorerSection({ onSelectRegion }: RegionExplorerSectionP
                 <div className="relative z-10 flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-4">
                     <span className="font-mono text-xs text-[#F6F5F0]/80 tracking-wider">
-                      {region.coordinates}
+                      {region.latitude}, {region.longitude}
                     </span>
                     <span className="font-mono text-xs font-medium text-[#F6F5F0] bg-[#16211A]/60 backdrop-blur-sm px-2.5 py-1 rounded-sm border border-white/20">
                       {treeCounts[region.id] || 0} Pohon
@@ -122,7 +122,7 @@ export function RegionExplorerSection({ onSelectRegion }: RegionExplorerSectionP
                     {region.name}
                   </h3>
                   <p className="font-body text-sm text-[#F6F5F0]/90 line-clamp-2 max-w-xl">
-                    {region.regency} • {region.farmerGroup}
+                    {region.regency} • {region.caretaker}
                   </p>
                   <div className="pt-2 flex items-center gap-2">
                     <span className="font-headline text-sm font-medium text-white underline underline-offset-4 decoration-white/60 group-hover:decoration-white transition-all">
@@ -138,3 +138,4 @@ export function RegionExplorerSection({ onSelectRegion }: RegionExplorerSectionP
     </section>
   );
 }
+

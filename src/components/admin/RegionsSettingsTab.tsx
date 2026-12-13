@@ -14,8 +14,10 @@ import {
 const EMPTY_REGION: RegionInput = {
   name: "",
   regency: "",
-  coordinates: "",
-  farmerGroup: "",
+  caretaker: "",
+  latitude: "",
+  longitude: "",
+  image_url: "",
 };
 
 export function RegionsSettingsTab({
@@ -34,13 +36,6 @@ export function RegionsSettingsTab({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<RegionInput>(EMPTY_REGION);
   const [saving, setSaving] = useState(false);
-
-  const [pin, setPin] = useState("");
-  const [pinBusy, setPinBusy] = useState(false);
-  const [pinFeedback, setPinFeedback] = useState<{
-    message: string;
-    tone: "success" | "error";
-  }>({ message: "", tone: "success" });
 
   const load = useCallback(async () => {
     try {
@@ -70,15 +65,17 @@ export function RegionsSettingsTab({
       id: region.id,
       name: region.name,
       regency: region.regency,
-      coordinates: region.coordinates,
-      farmerGroup: region.farmerGroup,
+      caretaker: region.caretaker,
+      latitude: region.latitude,
+      longitude: region.longitude,
+      image_url: region.image_url,
     });
     setModalOpen(true);
   }
 
   async function handleSave(event: React.FormEvent) {
     event.preventDefault();
-    if (!form.name.trim() || !form.regency.trim() || !form.coordinates.trim() || !form.farmerGroup.trim()) {
+    if (!form.name.trim() || !form.regency.trim() || !form.caretaker.trim() || !form.latitude.trim() || !form.longitude.trim()) {
       setFeedback({ message: "Semua kolom wilayah wajib diisi.", tone: "error" });
       return;
     }
@@ -101,24 +98,7 @@ export function RegionsSettingsTab({
     }
   }
 
-  async function handleSavePin(event: React.FormEvent) {
-    event.preventDefault();
-    setPinBusy(true);
-    try {
-      await adminService.updateOfficerPin(pin);
-      setPin("");
-      setPinFeedback({ message: "PIN petugas berhasil diperbarui.", tone: "success" });
-    } catch (error) {
-      setPinFeedback({
-        message: error instanceof Error ? error.message : "Gagal memperbarui PIN.",
-        tone: "error",
-      });
-    } finally {
-      setPinBusy(false);
-    }
-  }
-
-  if (!regions) return <LoadingState label="Memuat wilayah & pengaturan…" />;
+  if (!regions) return <LoadingState label="Memuat wilayah…" />;
 
   return (
     <div className="flex flex-col gap-6">
@@ -181,10 +161,10 @@ export function RegionsSettingsTab({
                       {region.regency}
                     </td>
                     <td className="py-3.5 px-3 font-mono text-mono-sm text-on-surface tabular-nums whitespace-nowrap">
-                      {region.coordinates}
+                      {region.latitude}, {region.longitude}
                     </td>
                     <td className="py-3.5 px-3 font-body text-body-md text-on-surface">
-                      {region.farmerGroup}
+                      {region.caretaker}
                     </td>
                     <td className="py-3.5 px-3 text-right">
                       <button
@@ -206,75 +186,21 @@ export function RegionsSettingsTab({
         )}
       </section>
 
-      <section className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <div className="rounded-xl bg-surface-container-lowest border border-outline-variant/50 p-5 sm:p-6 shadow-sm flex flex-col gap-4">
-          <SectionHeading title="Pengaturan Akses" subtitle="Informasi admin yang sedang masuk." />
-
-          <div className="flex items-center gap-3 rounded-lg bg-surface-container-low border border-outline-variant/40 px-3.5 py-3">
-            <span className="w-11 h-11 rounded-full bg-primary text-on-primary font-headline text-title-md flex items-center justify-center shrink-0">
-              {user.initials}
-            </span>
-            <div className="min-w-0">
-              <p className="font-headline text-title-md text-on-surface truncate">{user.name}</p>
-              <p className="font-body text-label-sm text-on-surface-variant truncate">
-                {user.email}
-              </p>
-              <p className="font-body text-label-sm text-on-surface-variant">{user.role}</p>
-            </div>
-          </div>
-
-          <form onSubmit={handleSavePin} className="flex flex-col gap-3">
-            <Feedback message={pinFeedback.message} tone={pinFeedback.tone} />
-            <label className="flex flex-col gap-1.5">
-              <span className="font-label text-label-sm text-on-surface">
-                PIN Petugas Lapangan (4–8 digit)
-              </span>
-              <input
-                type="password"
-                inputMode="numeric"
-                pattern="[0-9]{4,8}"
-                maxLength={8}
-                value={pin}
-                onChange={(event) => setPin(event.target.value.replace(/\D/g, ""))}
-                placeholder="Masukkan PIN baru"
-                required
-                className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-mono text-mono-md text-on-surface tracking-[0.3em] focus:border-primary focus:ring-accent/30"
-              />
-              <span className="font-body text-label-sm text-on-surface-variant">
-                PIN dipakai untuk modal publik “Lapor Tumbuh”.
-              </span>
-            </label>
-            <button
-              type="submit"
-              disabled={pinBusy}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2.5 font-headline text-label-sm hover:opacity-95 disabled:opacity-60"
-            >
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                lock_reset
-              </span>
-              {pinBusy ? "Menyimpan…" : "Perbarui PIN"}
-            </button>
-          </form>
+      <section className="rounded-xl bg-primary text-on-primary p-5 sm:p-6 shadow-sm flex flex-col gap-5">
+        <div>
+          <h3 className="font-headline text-title-lg">Sesi Admin</h3>
+          <p className="font-body text-label-sm text-primary-container mt-1">
+            Masuk sebagai {user.name} ({user.email}).
+          </p>
         </div>
-
-        <div className="rounded-xl bg-primary text-on-primary p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-5">
-          <div>
-            <h3 className="font-headline text-title-lg">Sesi Admin</h3>
-            <p className="font-body text-label-sm text-primary-container mt-1">
-              Keluar akan mengakhiri sesi di perangkat ini. Pastikan semua laporan sudah tersimpan.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-surface-container-lowest text-primary px-5 py-3 font-headline text-label-lg hover:bg-surface-container active:scale-95"
-          >
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-              logout
-            </span>
-            Keluar dari Panel Admin
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-surface-container-lowest text-primary px-5 py-3 font-headline text-label-lg hover:bg-surface-container active:scale-95"
+        >
+          <span className="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          Keluar dari Panel Admin
+        </button>
       </section>
 
       <Modal
@@ -325,24 +251,47 @@ export function RegionsSettingsTab({
             />
           </label>
           <label className="flex flex-col gap-1.5">
-            <span className="font-label text-label-sm text-on-surface">Koordinat</span>
-            <input
-              type="text"
-              value={form.coordinates}
-              onChange={(event) => setForm({ ...form, coordinates: event.target.value })}
-              placeholder="-7.7533, 112.5967"
-              required
-              className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-mono text-mono-sm text-on-surface tabular-nums focus:border-primary focus:ring-accent/30"
-            />
-          </label>
-          <label className="flex flex-col gap-1.5">
             <span className="font-label text-label-sm text-on-surface">Kelompok Tani Mitra</span>
             <input
               type="text"
-              value={form.farmerGroup}
-              onChange={(event) => setForm({ ...form, farmerGroup: event.target.value })}
+              value={form.caretaker}
+              onChange={(event) => setForm({ ...form, caretaker: event.target.value })}
               placeholder="Contoh: Kelompok Tani Arjuno Makmur"
               required
+              className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-accent/30"
+            />
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-sm text-on-surface">Latitude</span>
+              <input
+                type="text"
+                value={form.latitude}
+                onChange={(event) => setForm({ ...form, latitude: event.target.value })}
+                placeholder="-7.7533"
+                required
+                className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-accent/30"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-sm text-on-surface">Longitude</span>
+              <input
+                type="text"
+                value={form.longitude}
+                onChange={(event) => setForm({ ...form, longitude: event.target.value })}
+                placeholder="112.5967"
+                required
+                className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-mono text-mono-sm text-on-surface focus:border-primary focus:ring-accent/30"
+              />
+            </label>
+          </div>
+          <label className="flex flex-col gap-1.5">
+            <span className="font-label text-label-sm text-on-surface">URL Foto Wilayah</span>
+            <input
+              type="url"
+              value={form.image_url}
+              onChange={(event) => setForm({ ...form, image_url: event.target.value })}
+              placeholder="https://..."
               className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-accent/30"
             />
           </label>

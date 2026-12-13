@@ -7,7 +7,7 @@ import {
   formatDateLabel,
   formatRupiah,
 } from "@/lib/adminService";
-import type { Donation, DonationStatus } from "@/types/admin";
+import type { DonationStatus, DonationView } from "@/types/admin";
 import {
   Badge,
   EmptyState,
@@ -29,14 +29,14 @@ function ktpUrl(treeId: string): string {
   return `${base}/pohon/${encodeURIComponent(treeId)}`;
 }
 
-function waMessage(donation: Donation): string {
-  const ids = donation.treeIds.length > 0 ? donation.treeIds : ["(dalam proses)"];
-  const links = donation.treeIds.map((id) => ktpUrl(id)).join("\n");
+function waMessage(donation: DonationView): string {
+  const ids = donation.assigned_tree_id ? [donation.assigned_tree_id] : ["(dalam proses)"];
+  const links = donation.assigned_tree_id ? ktpUrl(donation.assigned_tree_id) : "";
   return [
-    `Halo ${donation.donorName}, terima kasih atas donasi Anda untuk program Nafas Digital.`,
+    `Halo ${donation.donor_name}, terima kasih atas donasi Anda untuk program Nafas Digital.`,
     "",
     `Donasi Anda telah kami verifikasi. ID Pohon: ${ids.join(", ")}.`,
-    donation.treeIds.length > 0 ? `Lihat KTP Pohon:\n${links}` : "",
+    links ? `Lihat KTP Pohon:\n${links}` : "",
     "",
     "Salam hijau, Tim Nafas Digital.",
   ]
@@ -45,9 +45,9 @@ function waMessage(donation: Donation): string {
 }
 
 export function DonationsTab() {
-  const [donations, setDonations] = useState<Donation[] | null>(null);
+  const [donations, setDonations] = useState<DonationView[] | null>(null);
   const [filter, setFilter] = useState<Filter>("Semua");
-  const [proof, setProof] = useState<Donation | null>(null);
+  const [proof, setProof] = useState<DonationView | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ message: string; tone: "success" | "error" }>({
     message: "",
@@ -76,13 +76,13 @@ export function DonationsTab() {
     return donations.filter((donation) => donation.status === filter);
   }, [donations, filter]);
 
-  async function handleApprove(donation: Donation) {
+  async function handleApprove(donation: DonationView) {
     setBusyId(donation.id);
     try {
       const trees = await adminService.approveDonation(donation.id);
       await load();
       setFeedback({
-        message: `Donasi ${donation.donorName} disetujui. Slot pohon dibuat: ${trees
+        message: `Donasi ${donation.donor_name} disetujui. Slot pohon dibuat: ${trees
           .map((tree) => tree.id)
           .join(", ")}.`,
         tone: "success",
@@ -97,15 +97,15 @@ export function DonationsTab() {
     }
   }
 
-  async function handleReject(donation: Donation) {
-    const ok = window.confirm(`Tolak donasi dari ${donation.donorName}?`);
+  async function handleReject(donation: DonationView) {
+    const ok = window.confirm(`Tolak donasi dari ${donation.donor_name}?`);
     if (!ok) return;
     setBusyId(donation.id);
     try {
       await adminService.rejectDonation(donation.id);
       await load();
       setFeedback({
-        message: `Donasi ${donation.donorName} ditolak.`,
+        message: `Donasi ${donation.donor_name} ditolak.`,
         tone: "success",
       });
     } catch (error) {
@@ -193,31 +193,26 @@ export function DonationsTab() {
                     <tr key={donation.id} className="align-top hover:bg-surface-container-low/60">
                       <td className="py-3.5 px-4">
                         <p className="font-headline text-label-lg text-on-surface">
-                          {donation.donorName}
+                          {donation.donor_name}
                         </p>
                         <p className="font-body text-label-sm text-on-surface-variant">
-                          {formatDateLabel(donation.createdAt)}
+                          {formatDateLabel(donation.created_at)}
                         </p>
                       </td>
                       <td className="py-3.5 px-4 font-mono text-mono-sm text-on-surface tabular-nums whitespace-nowrap">
-                        {donation.phone}
+                        {donation.whatsapp}
                       </td>
                       <td className="py-3.5 px-4 font-body text-body-md text-on-surface-variant">
                         {donation.regionName}
                       </td>
                       <td className="py-3.5 px-4 font-mono text-mono-sm text-on-surface tabular-nums">
-                        {donation.quantity}
+                        {donation.tree_count}
                       </td>
                       <td className="py-3.5 px-4 font-mono text-mono-sm text-on-surface tabular-nums whitespace-nowrap">
                         {formatRupiah(donation.amount)}
                       </td>
                       <td className="py-3.5 px-4">
                         <Badge tone={statusTone(donation.status)}>{donation.status}</Badge>
-                        {donation.note ? (
-                          <p className="font-body text-label-sm text-on-surface-variant mt-1 max-w-[180px]">
-                            {donation.note}
-                          </p>
-                        ) : null}
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -270,7 +265,7 @@ export function DonationsTab() {
 
                           {donation.status === "Lunas" ? (
                             <a
-                              href={buildWaLink(donation.phone, waMessage(donation))}
+                              href={buildWaLink(donation.whatsapp, waMessage(donation))}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 rounded-full bg-primary text-on-primary px-2.5 py-1 font-label text-label-sm hover:opacity-95"
@@ -314,9 +309,9 @@ export function DonationsTab() {
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="font-headline text-title-md text-on-surface">{proof.donorName}</p>
+                <p className="font-headline text-title-md text-on-surface">{proof.donor_name}</p>
                 <p className="font-body text-label-sm text-on-surface-variant">
-                  {proof.regionName} • {proof.quantity} pohon
+                  {proof.regionName || "Wilayah tidak diketahui"} • {proof.tree_count} pohon
                 </p>
               </div>
               <div className="text-right">
@@ -326,15 +321,23 @@ export function DonationsTab() {
                 <Badge tone={statusTone(proof.status)}>{proof.status}</Badge>
               </div>
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={proof.proofImage}
-              alt={`Bukti transfer dari ${proof.donorName}`}
-              className="w-full max-h-[60vh] object-contain rounded-md border border-outline-variant/50 bg-surface-container-low"
-            />
+            {proof.proof_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={proof.proof_url}
+                alt={`Bukti transfer dari ${proof.donor_name}`}
+                className="w-full max-h-[60vh] object-contain rounded-md border border-outline-variant/50 bg-surface-container-low"
+              />
+            ) : (
+              <p className="font-body text-body-md text-on-surface-variant">
+                Bukti transfer belum diunggah.
+              </p>
+            )}
           </div>
         ) : null}
       </Modal>
     </div>
   );
 }
+
+

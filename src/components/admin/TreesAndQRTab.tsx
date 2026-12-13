@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { QRCodeCanvas } from "qrcode.react";
 import { adminService, formatShortDate } from "@/lib/adminService";
-import type { Region, Tree, TreeStatus } from "@/types/admin";
+import type { Region, TreeStatus, TreeView } from "@/types/admin";
 import {
   Badge,
   EmptyState,
@@ -35,7 +35,7 @@ function triggerDownload(canvas: HTMLCanvasElement, id: string) {
 }
 
 export function TreesAndQRTab() {
-  const [trees, setTrees] = useState<Tree[] | null>(null);
+  const [trees, setTrees] = useState<TreeView[] | null>(null);
   const [regions, setRegions] = useState<Region[]>([]);
   const [origin, setOrigin] = useState("");
 
@@ -106,8 +106,8 @@ export function TreesAndQRTab() {
     return trees.filter(
       (tree) =>
         tree.id.toLowerCase().includes(query) ||
-        tree.species.toLowerCase().includes(query) ||
-        tree.donor.toLowerCase().includes(query) ||
+        tree.species_name.toLowerCase().includes(query) ||
+        tree.donor_name.toLowerCase().includes(query) ||
         tree.regionName.toLowerCase().includes(query),
     );
   }, [trees, search]);
@@ -173,14 +173,14 @@ export function TreesAndQRTab() {
     try {
       const tree = await adminService.createTree({
         id: treeId,
-        species,
-        latin,
-        donor,
-        regionId,
-        lat,
-        lng,
-        plantedAt,
-        photoSrc: photoDataUrl,
+        species_name: species,
+        scientific_name: latin,
+        donor_name: donor,
+        region_id: regionId,
+        latitude: lat,
+        longitude: lng,
+        planted_date: plantedAt,
+        initial_photo_url: photoDataUrl,
       });
       await load();
       const next = await adminService.generateTreeId();
@@ -209,7 +209,7 @@ export function TreesAndQRTab() {
     if (canvas) triggerDownload(canvas, treeId || "preview");
   }
 
-  async function handleStatusChange(tree: Tree, status: TreeStatus) {
+  async function handleStatusChange(tree: TreeView, status: TreeStatus) {
     setBusyId(tree.id);
     try {
       await adminService.updateTreeStatus(tree.id, status);
@@ -319,11 +319,15 @@ export function TreesAndQRTab() {
                 required
                 className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-accent/30"
               >
-                {regions.map((region) => (
-                  <option key={region.id} value={region.id}>
-                    {region.name}
-                  </option>
-                ))}
+                {regions.length === 0 ? (
+                  <option value="">Belum ada wilayah konservasi</option>
+                ) : (
+                  regions.map((region) => (
+                    <option key={region.id} value={region.id}>
+                      {region.name}
+                    </option>
+                  ))
+                )}
               </select>
             </label>
           </div>
@@ -400,7 +404,7 @@ export function TreesAndQRTab() {
 
           <button
             type="submit"
-            disabled={busy}
+            disabled={busy || regions.length === 0}
             className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-accent text-on-accent px-6 py-3.5 font-headline text-label-lg hover:opacity-90 active:scale-95 disabled:opacity-60"
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
@@ -519,19 +523,19 @@ export function TreesAndQRTab() {
                       {tree.id}
                     </td>
                     <td className="py-3.5 px-3">
-                      <p className="font-body text-body-md text-on-surface">{tree.species}</p>
+                      <p className="font-body text-body-md text-on-surface">{tree.species_name}</p>
                       <p className="font-body text-label-sm text-on-surface-variant italic">
-                        {tree.latin}
+                        {tree.scientific_name}
                       </p>
                       <p className="font-body text-label-sm text-outline">
-                        Tanam {formatShortDate(tree.plantedAt)}
+                        Tanam {formatShortDate(tree.planted_date)}
                       </p>
                     </td>
                     <td className="py-3.5 px-3 font-body text-body-md text-on-surface-variant">
                       {tree.regionName}
                     </td>
                     <td className="py-3.5 px-3 font-body text-body-md text-on-surface">
-                      {tree.donor}
+                      {tree.donor_name}
                     </td>
                     <td className="py-3.5 px-3">
                       <div className="flex flex-col gap-1.5 min-w-[150px]">
@@ -601,3 +605,4 @@ export function TreesAndQRTab() {
     </div>
   );
 }
+

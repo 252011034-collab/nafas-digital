@@ -10,19 +10,18 @@ export interface AdminUser {
 
 export type DonationStatus = "Menunggu Verifikasi" | "Lunas" | "Ditolak";
 
+/** Kolom persis tabel public.donations. */
 export interface Donation {
   id: string;
-  donorName: string;
-  phone: string;
-  regionId: string;
-  regionName: string;
-  quantity: number;
+  donor_name: string;
+  whatsapp: string;
+  region_id: string;
+  tree_count: number;
   amount: number;
+  proof_url: string;
   status: DonationStatus;
-  proofImage: string;
-  createdAt: string;
-  treeIds: string[];
-  note?: string;
+  assigned_tree_id: string | null;
+  created_at: string;
 }
 
 export type TreeStatus =
@@ -33,45 +32,57 @@ export type TreeStatus =
 
 export type Condition = "Sehat" | "Butuh Perawatan" | "Mati / Perlu Ganti";
 
+/** Kolom persis tabel public.trees. */
 export interface Tree {
   id: string;
-  species: string;
-  latin: string;
-  donor: string;
-  regionId: string;
-  regionName: string;
-  lat: string;
-  lng: string;
-  plantedAt: string;
-  caretaker: string;
+  species_name: string;
+  scientific_name: string;
+  donor_name: string;
+  region_id: string;
+  latitude: string;
+  longitude: string;
   status: TreeStatus;
-  photoSrc: string;
-  co2KgPerYear: number;
-  heightCm: number;
-  donationId?: string;
+  planted_date: string;
+  initial_photo_url: string;
+  created_at: string;
 }
 
-export interface MonitoringEntry {
+/** Kolom persis tabel public.tree_updates. */
+export interface TreeUpdate {
   id: string;
-  treeId: string;
-  date: string;
-  heightCm: number;
+  tree_id: string;
+  height_cm: number;
   condition: Condition;
   notes: string;
-  photoSrc: string;
-  recordedBy: string;
+  photo_url: string;
+  created_at: string;
 }
 
-export interface TreeWithProgress extends Tree {
-  progress: MonitoringEntry[];
-}
-
+/** Kolom persis tabel public.regions. */
 export interface Region {
   id: string;
   name: string;
   regency: string;
-  coordinates: string;
-  farmerGroup: string;
+  caretaker: string;
+  latitude: string;
+  longitude: string;
+  image_url: string;
+  created_at: string;
+}
+
+/** View model: data DB + nama wilayah/penanggung jawab hasil lookup regions. */
+export interface TreeView extends Tree {
+  regionName: string;
+  caretaker: string;
+  heightCm: number;
+}
+
+export interface DonationView extends Donation {
+  regionName: string;
+}
+
+export interface TreeWithProgress extends TreeView {
+  progress: TreeUpdate[];
 }
 
 export interface AdminSettings {
@@ -87,35 +98,36 @@ export interface DashboardStats {
 
 export interface DashboardOverview {
   stats: DashboardStats;
-  pendingDonations: Donation[];
-  flaggedTrees: Tree[];
+  pendingDonations: DonationView[];
+  flaggedTrees: TreeView[];
 }
 
 export interface NewTreeInput {
   id: string;
-  species: string;
-  latin: string;
-  donor: string;
-  regionId: string;
-  lat: string;
-  lng: string;
-  plantedAt: string;
-  photoSrc: string;
-  donationId?: string;
+  species_name: string;
+  scientific_name: string;
+  donor_name: string;
+  region_id: string;
+  latitude: string;
+  longitude: string;
+  planted_date: string;
+  initial_photo_url: string;
 }
 
 export interface NewMonitoringInput {
-  treeId: string;
-  heightCm: number;
+  tree_id: string;
+  height_cm: number;
   condition: Condition;
   notes: string;
-  photoSrc: string;
+  photo_url: string;
 }
 
 export interface RegionInput {
   id?: string;
   name: string;
   regency: string;
-  coordinates: string;
-  farmerGroup: string;
+  caretaker: string;
+  latitude: string;
+  longitude: string;
+  image_url: string;
 }

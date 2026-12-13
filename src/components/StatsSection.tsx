@@ -21,8 +21,8 @@ export function StatsSection() {
     Promise.all([adminService.getTrees(), adminService.getRegions()])
       .then(([trees, regions]) => {
         if (!alive) return;
-        const totalCo2Kg = trees.reduce((sum, tree) => sum + (tree.co2KgPerYear || 0), 0);
-        const caretakers = new Set(trees.map((tree) => tree.caretaker.trim()).filter(Boolean));
+        const totalCo2Kg = trees.length * 15;
+        const caretakers = new Set(regions.map((region) => region.caretaker.trim()).filter(Boolean));
         setStats({
           totalTrees: trees.length,
           totalCo2Ton: Number((totalCo2Kg / 1000).toFixed(2)),

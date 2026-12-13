@@ -113,11 +113,11 @@ export function OverviewTab({
                 >
                   <div className="min-w-0">
                     <p className="font-headline text-label-lg text-on-surface truncate">
-                      {donation.donorName}
+                      {donation.donor_name}
                     </p>
                     <p className="font-body text-label-sm text-on-surface-variant">
-                      {donation.regionName} • {donation.quantity} pohon •{" "}
-                      {formatShortDate(donation.createdAt)}
+                      {donation.regionName || "Wilayah belum ditentukan"} • {donation.tree_count} pohon •{" "}
+                      {formatShortDate(donation.created_at)}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -172,7 +172,7 @@ export function OverviewTab({
                   <div className="min-w-0">
                     <p className="font-mono text-mono-sm text-on-surface tabular-nums">{tree.id}</p>
                     <p className="font-body text-label-sm text-on-surface-variant truncate">
-                      {tree.species} • {tree.regionName}
+                      {tree.species_name} • {tree.regionName}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
