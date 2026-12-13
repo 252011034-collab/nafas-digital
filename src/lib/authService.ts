@@ -1,58 +1,34 @@
+import { supabase } from "@/lib/supabase";
 import type { AdminUser } from "@/types/admin";
 
-/**
- * Lapisan auth tunggal.
- * Untuk pindah ke Supabase: ganti isi login/logout/getSession dengan
- * supabase.auth.signInWithPassword / signOut / getUser. Kontrak async tetap.
- */
+function initials(name: string, email: string): string {
+  const source = name.trim() || email.split("@")[0];
+  return source.split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() || "").join("");
+}
 
-const SESSION_KEY = "nafas-admin-session";
-
-export const DEMO_CREDENTIALS = {
-  email: "admin@nafas.digital",
-  password: "nafas2027",
-};
-
-const DEMO_USER: AdminUser = {
-  id: "adm-001",
-  name: "Arif Nugroho",
-  email: DEMO_CREDENTIALS.email,
-  role: "Admin Lapangan • Tim Arjuno",
-  initials: "AN",
-};
-
-function readSession(): AdminUser | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const user = JSON.parse(raw) as AdminUser;
-    return user && user.email ? user : null;
-  } catch {
-    return null;
-  }
+function mapUser(user: { id: string; email?: string; user_metadata?: Record<string, unknown> }): AdminUser {
+  const name = String(user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "Admin");
+  return {
+    id: user.id, name, email: user.email || "", role: String(user.user_metadata?.role || "Admin Nafas Digital"), initials: initials(name, user.email || ""),
+  };
 }
 
 export const authService = {
   async login(email: string, password: string): Promise<AdminUser> {
-    const normalized = email.trim().toLowerCase();
-    if (normalized !== DEMO_CREDENTIALS.email || password !== DEMO_CREDENTIALS.password) {
-      throw new Error("Email atau password salah.");
-    }
-    window.localStorage.setItem(SESSION_KEY, JSON.stringify(DEMO_USER));
-    return DEMO_USER;
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (error || !data.user) throw new Error("Email atau password salah.");
+    return mapUser(data.user);
   },
-
   async logout(): Promise<void> {
-    if (typeof window === "undefined") return;
-    window.localStorage.removeItem(SESSION_KEY);
+    const { error } = await supabase.auth.signOut();
+    if (error) throw new Error("Gagal keluar dari sesi.");
   },
-
   async getSession(): Promise<AdminUser | null> {
-    return readSession();
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw new Error("Gagal memeriksa sesi admin.");
+    return data.session?.user ? mapUser(data.session.user) : null;
   },
-
   async isAuthenticated(): Promise<boolean> {
-    return readSession() !== null;
+    return Boolean(await this.getSession());
   },
 };

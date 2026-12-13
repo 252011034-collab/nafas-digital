@@ -32,27 +32,25 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ease-out backdrop-blur-md border-b ${
-        showNavbar ? "translate-y-0" : "-translate-y-full"
-      } ${
-        isScrolled
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ease-out backdrop-blur-md border-b ${showNavbar ? "translate-y-0" : "-translate-y-full"
+        } ${isScrolled
           ? "bg-[#16211A]/75 border-white/15 shadow-sm"
           : "bg-[#16211A]/25 border-white/10"
-      }`}
+        }`}
     >
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 h-14 md:h-16 flex items-center justify-between">
-        {/* Brand Logo: Typographic */}
+        {/* Brand Logo */}
         <a
           href="#beranda"
           className="inline-flex items-center gap-3 group focus-visible:outline-none"
         >
-          <span className="font-display text-lg sm:text-xl text-white tracking-tight font-bold">
-            Nafas Digital
-          </span>
-          <span className="hidden sm:block w-px h-5 bg-white/20"></span>
-          <span className="hidden sm:block font-mono text-[10px] uppercase tracking-[0.2em] text-white/70">
-            Arjuno Conservation
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/Nafas Digital Logo.webp"
+            alt="Logo Nafas Digital"
+            className="w-25 h-25 md:w-40 md:h-40 object-contain"
+          />
+
         </a>
 
         {/* Desktop Navigation */}

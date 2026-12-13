@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { adminService, formatDateLabel } from "@/lib/adminService";
 import type { TreeWithProgress } from "@/types/admin";
 import { Badge, statusTone } from "@/components/admin/ui";
+import { LaporTumbuhModal } from "@/components/LaporTumbuhModal";
 
 const MAP_IMAGE =
   "https://lh3.googleusercontent.com/aida/ALJJyrDCYjjsuhc7I7rSjpmu9CEx-pgsB8-_YKCv4Z48ObS-3RjVbyOvxsbOwVrOwjgl2hOf1C5m3nUEabiiOLdQ-pJ_LpTTfw3pHVChC8bsA_ngVmRP5xkjhD1CBhxCUCLls-xpdl67ibQZSRFqqtKaKaB0M-UtDmU9J2olGsuJNHir9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8_5CSuyZWWm0ZEPGau_8unUG9X0dBkxtPbNXWUjXlrSvg_H9gSYVuTA";
@@ -16,6 +17,8 @@ export default function PohonDetailPage() {
   const [tree, setTree] = useState<TreeWithProgress | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [toast, setToast] = useState("");
+  const [officerPin, setOfficerPin] = useState("");
+  const [laporOpen, setLaporOpen] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -23,11 +26,35 @@ export default function PohonDetailPage() {
       if (!alive) return;
       setTree(result);
       setLoaded(true);
+    }).catch(() => {
+      if (alive) setLoaded(true);
     });
+    adminService.getSettings().then((settings) => {
+      if (alive) setOfficerPin(settings.officerPin);
+    }).catch(() => undefined);
     return () => {
       alive = false;
     };
   }, [id]);
+
+  async function handleReport(data: {
+    treeId: string;
+    height: number;
+    condition: "Sehat" | "Butuh Perawatan" | "Mati / Perlu Ganti";
+    notes: string;
+    photoSrc: string;
+  }) {
+    await adminService.addMonitoring({
+      treeId: data.treeId,
+      heightCm: data.height,
+      condition: data.condition,
+      notes: data.notes,
+      photoSrc: data.photoSrc,
+    });
+    const refreshed = await adminService.getPublicTree(data.treeId);
+    if (refreshed) setTree(refreshed);
+    setToast(`Laporan pertumbuhan ${data.treeId} berhasil dikirim.`);
+  }
 
   useEffect(() => {
     if (!toast) return;
@@ -126,11 +153,17 @@ export default function PohonDetailPage() {
           <article className="rounded-xl bg-surface-container-lowest border border-outline-variant/50 p-4 shadow-sm flex flex-col gap-4">
             <div className="relative overflow-hidden rounded-md bg-surface-container">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={tree.photoSrc}
-                alt={`Pohon ${tree.species} ${tree.id} di ${tree.regionName}`}
-                className="w-full aspect-[4/3] object-cover"
-              />
+              {tree.photoSrc ? (
+                <img
+                  src={tree.photoSrc}
+                  alt={`Pohon ${tree.species} ${tree.id} di ${tree.regionName}`}
+                  className="w-full aspect-[4/3] object-cover"
+                />
+              ) : (
+                <div className="w-full aspect-[4/3] flex items-center justify-center font-body text-body-md text-on-surface-variant">
+                  Foto pohon belum tersedia
+                </div>
+              )}
               <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
                 <span
                   role="status"
@@ -297,12 +330,14 @@ export default function PohonDetailPage() {
                     aria-hidden="true"
                   />
                   <article className="rounded-md bg-surface-container-lowest border border-outline-variant/50 p-4 shadow-sm flex gap-3.5 items-start">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={entry.photoSrc}
-                      alt={`Foto ${tree.species} pada ${formatDateLabel(entry.date)}`}
-                      className="w-16 h-16 rounded-sm object-cover shrink-0 bg-surface-container"
-                    />
+                    {entry.photoSrc ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={entry.photoSrc}
+                        alt={`Foto ${tree.species} pada ${formatDateLabel(entry.date)}`}
+                        className="w-16 h-16 rounded-sm object-cover shrink-0 bg-surface-container"
+                      />
+                    ) : null}
                     <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-headline text-title-md text-on-surface">
@@ -345,7 +380,7 @@ export default function PohonDetailPage() {
 
           <button
             type="button"
-            onClick={() => setToast(`Membuka kamera lapangan untuk pembaruan foto ${tree.id}...`)}
+            onClick={() => setLaporOpen(true)}
             className="inline-flex items-center justify-center gap-2 rounded-full bg-surface-container-lowest border border-primary text-primary px-5 py-3 font-headline text-label-lg transition-colors duration-state-change hover:bg-surface-container active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <span className="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">
@@ -355,6 +390,14 @@ export default function PohonDetailPage() {
           </button>
         </div>
       </footer>
+
+      <LaporTumbuhModal
+        isOpen={laporOpen}
+        defaultTreeId={tree.id}
+        officerPin={officerPin}
+        onClose={() => setLaporOpen(false)}
+        onSubmitReport={handleReport}
+      />
     </div>
   );
 }

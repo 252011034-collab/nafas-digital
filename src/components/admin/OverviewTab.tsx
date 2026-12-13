@@ -18,17 +18,28 @@ export function OverviewTab({
   onNavigate: (tab: AdminTab) => void;
 }) {
   const [data, setData] = useState<DashboardOverview | null>(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     let alive = true;
-    adminService.getOverview().then((overview) => {
-      if (alive) setData(overview);
-    });
+    adminService
+      .getOverview()
+      .then((overview) => {
+        if (alive) setData(overview);
+      })
+      .catch((err) => {
+        if (alive) setError(err instanceof Error ? err.message : "Gagal memuat ringkasan.");
+      });
     return () => {
       alive = false;
     };
   }, []);
 
+  if (error) {
+    return (
+      <EmptyState icon="error" title="Gagal memuat ringkasan" description={error} />
+    );
+  }
   if (!data) return <LoadingState label="Menghitung ringkasan…" />;
 
   const { stats, pendingDonations, flaggedTrees } = data;

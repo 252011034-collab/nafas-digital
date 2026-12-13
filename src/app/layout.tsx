@@ -24,6 +24,11 @@ const splineSansMono = Spline_Sans_Mono({
 export const metadata: Metadata = {
   title: "Nafas Digital — KTP Pohon & Pemantauan Hutan Gunung Arjuno",
   description: "Platform paspor pohon digital dan pemantauan reboisasi transparan untuk kelestarian lereng Gunung Arjuno.",
+  icons: {
+    icon: "/images/Nafas Digital Logo.webp",
+    shortcut: "/images/Nafas Digital Logo.webp",
+    apple: "/images/Nafas Digital Logo.webp",
+  },
 };
 
 export default function RootLayout({

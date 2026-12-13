@@ -55,7 +55,15 @@ export function DonationsTab() {
   });
 
   const load = useCallback(async () => {
-    setDonations(await adminService.getDonations());
+    try {
+      setDonations(await adminService.getDonations());
+    } catch (error) {
+      setDonations([]);
+      setFeedback({
+        message: error instanceof Error ? error.message : "Gagal memuat data donasi.",
+        tone: "error",
+      });
+    }
   }, []);
 
   useEffect(() => {

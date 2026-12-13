@@ -8,6 +8,7 @@ const NAV_ITEMS: Array<{ id: AdminTab; label: string; icon: string }> = [
   { id: "donations", label: "Verifikasi Donasi", icon: "volunteer_activism" },
   { id: "trees", label: "Pohon & QR Code", icon: "qr_code_2" },
   { id: "monitoring", label: "Laporan Monitoring", icon: "monitoring" },
+  { id: "regions", label: "Wilayah & Akses", icon: "settings" },
 ];
 
 function Brand() {

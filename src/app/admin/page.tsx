@@ -9,6 +9,7 @@ import { OverviewTab } from "@/components/admin/OverviewTab";
 import { DonationsTab } from "@/components/admin/DonationsTab";
 import { TreesAndQRTab } from "@/components/admin/TreesAndQRTab";
 import { MonitoringTab } from "@/components/admin/MonitoringTab";
+import { RegionsSettingsTab } from "@/components/admin/RegionsSettingsTab";
 
 const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
   overview: {
@@ -27,6 +28,10 @@ const TAB_META: Record<AdminTab, { title: string; subtitle: string }> = {
     title: "Laporan Monitoring",
     subtitle: "Kelola laporan pertumbuhan dari petani lapangan.",
   },
+  regions: {
+    title: "Wilayah & Akses",
+    subtitle: "Atur wilayah tanam, kelompok tani, dan PIN petugas.",
+  },
 };
 
 export default function AdminPage() {
@@ -38,23 +43,31 @@ export default function AdminPage() {
 
   useEffect(() => {
     let alive = true;
-    authService.getSession().then((session) => {
-      if (!alive) return;
-      if (!session) {
-        router.replace("/login");
-        return;
-      }
-      setUser(session);
-      setChecking(false);
-    });
+    authService
+      .getSession()
+      .then((session) => {
+        if (!alive) return;
+        if (!session) {
+          router.replace("/login");
+          return;
+        }
+        setUser(session);
+        setChecking(false);
+      })
+      .catch(() => {
+        if (alive) router.replace("/login");
+      });
     return () => {
       alive = false;
     };
   }, [router]);
 
   async function handleLogout() {
-    await authService.logout();
-    router.replace("/login");
+    try {
+      await authService.logout();
+    } finally {
+      router.replace("/login");
+    }
   }
 
   if (checking || !user) {
@@ -140,6 +153,9 @@ export default function AdminPage() {
           {tab === "donations" ? <DonationsTab /> : null}
           {tab === "trees" ? <TreesAndQRTab /> : null}
           {tab === "monitoring" ? <MonitoringTab /> : null}
+          {tab === "regions" ? (
+            <RegionsSettingsTab user={user} onLogout={handleLogout} />
+          ) : null}
         </main>
       </div>
     </div>

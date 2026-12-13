@@ -1,43 +1,54 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MotionConfig } from "framer-motion";
+import { adminService } from "@/lib/adminService";
+import type { TreeWithProgress } from "@/types/admin";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/HeroSection";
 import { StatsSection } from "@/components/StatsSection";
 import { HowItWorksSection } from "@/components/HowItWorksSection";
 import { RegionExplorerSection } from "@/components/RegionExplorerSection";
 import { TreePassportPreview } from "@/components/TreePassportPreview";
-import type { Condition, MonitoringItem } from "@/components/TreePassportPreview";
 import { DonationSection } from "@/components/DonationSection";
 import { PartnersSection } from "@/components/PartnersSection";
 import { Footer } from "@/components/Footer";
 import { DonasiModal } from "@/components/DonasiModal";
 import { Toast } from "@/components/Toast";
 
-const DEFAULT_MONITORING: MonitoringItem[] = [
-  {
-    id: "default-1",
-    height: "85",
-    condition: "Sehat",
-    notes: "Tajuk daun rimbun, batang kokoh.",
-    photoSrc: "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=600&q=80",
-  },
-];
-
 export default function Home() {
-  const [passportId, setPassportId] = useState("ND-2027-001");
-  const [passportStatus] = useState<Condition>("Sehat");
-  const [passportPhoto] = useState("https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1000&q=80");
-  const [monitoringItems] = useState<MonitoringItem[]>(DEFAULT_MONITORING);
+  const [passportTree, setPassportTree] = useState<TreeWithProgress | null>(null);
+  const [passportLoading, setPassportLoading] = useState(true);
+  const [passportError, setPassportError] = useState("");
   const [isDonasiOpen, setIsDonasiOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState("Terima kasih! Donasi dicatat.");
+  const [toastMessage, setToastMessage] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
   const [heroSearchValue, setHeroSearchValue] = useState("");
   const [searchFeedback, setSearchFeedback] = useState("");
 
   const passportRef = useRef<HTMLElement>(null);
   const toastTimerRef = useRef<number | null>(null);
+
+  const loadLatestTree = async () => {
+    setPassportLoading(true);
+    setPassportError("");
+    try {
+      const trees = await adminService.getTrees();
+      if (trees.length === 0) {
+        setPassportTree(null);
+      } else {
+        setPassportTree(await adminService.getPublicTree(trees[0].id));
+      }
+    } catch (err) {
+      setPassportError(err instanceof Error ? err.message : "Gagal memuat data pohon.");
+    } finally {
+      setPassportLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadLatestTree();
+  }, []);
 
   const scrollToPassport = () => {
     passportRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -52,21 +63,50 @@ export default function Home() {
     }, 4000);
   };
 
-  const handleSearch = (id: string) => {
-    const cleanId = id.trim().toUpperCase() || "ND-2027-001";
-    setPassportId(cleanId);
+  const handleSearch = async (id: string) => {
+    const cleanId = id.trim().toUpperCase();
+    if (!cleanId) {
+      setSearchFeedback("Masukkan ID pohon terlebih dahulu.");
+      return;
+    }
     setHeroSearchValue(cleanId);
-    setSearchFeedback(`Menampilkan KTP Pohon untuk ID ${cleanId}.`);
-    window.requestAnimationFrame(() => scrollToPassport());
+    setPassportLoading(true);
+    setPassportError("");
+    try {
+      const found = await adminService.getPublicTree(cleanId);
+      if (!found) {
+        setSearchFeedback(`ID Pohon ${cleanId} tidak ditemukan.`);
+      } else {
+        setPassportTree(found);
+        setSearchFeedback(`Menampilkan KTP Pohon untuk ID ${found.id}.`);
+      }
+      window.requestAnimationFrame(() => scrollToPassport());
+    } catch (err) {
+      setPassportError(err instanceof Error ? err.message : "Gagal mencari pohon.");
+    } finally {
+      setPassportLoading(false);
+    }
   };
 
-  const handleSelectRegion = (regionName: string) => {
-    setSearchFeedback(`Wilayah ${regionName} dipilih. Memuat spesimen representatif...`);
-    handleSearch("ND-2027-001");
-  };
-
-  const handlePreviewSample = () => {
-    handleSearch("ND-2027-001");
+  const handleSelectRegion = async (regionId: string, regionName: string) => {
+    setPassportLoading(true);
+    setPassportError("");
+    try {
+      const trees = await adminService.getTrees();
+      const regionTree = trees.find((item) => item.regionId === regionId);
+      if (!regionTree) {
+        setSearchFeedback(`Belum ada pohon terdaftar di ${regionName}.`);
+      } else {
+        setPassportTree(await adminService.getPublicTree(regionTree.id));
+        setHeroSearchValue(regionTree.id);
+        setSearchFeedback(`Menampilkan spesimen dari ${regionName}.`);
+      }
+      window.requestAnimationFrame(() => scrollToPassport());
+    } catch (err) {
+      setPassportError(err instanceof Error ? err.message : "Gagal memuat pohon wilayah.");
+    } finally {
+      setPassportLoading(false);
+    }
   };
 
   return (
@@ -87,11 +127,10 @@ export default function Home() {
           <RegionExplorerSection onSelectRegion={handleSelectRegion} />
           <TreePassportPreview
             cardRef={passportRef}
-            passportId={passportId}
-            passportStatus={passportStatus}
-            passportPhoto={passportPhoto}
-            monitoringItems={monitoringItems}
-            onPreviewSample={handlePreviewSample}
+            tree={passportTree}
+            loading={passportLoading}
+            error={passportError}
+            onReloadLatest={loadLatestTree}
           />
           <DonationSection onOpenDonasi={() => setIsDonasiOpen(true)} />
           <PartnersSection />

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { adminService } from "@/lib/adminService";
+import type { Region } from "@/types/admin";
 
 interface DonasiModalProps {
   isOpen: boolean;
@@ -10,21 +11,16 @@ interface DonasiModalProps {
   onSuccess: (message: string) => void;
 }
 
-const REGION_OPTIONS = [
-  { id: "reg-arjuno", label: "Lereng Gunung Arjuno" },
-  { id: "reg-dampit", label: "Wilayah Dampit" },
-  { id: "reg-pujon", label: "Kawasan Pujon" },
-  { id: "reg-batu", label: "Kota Batu" },
-];
-
 const QUICK_QTY = [1, 3, 5, 10];
 const PRICE_PER_TREE = 150000;
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function DonasiModal({ isOpen, onClose, onSuccess }: DonasiModalProps) {
+  const [regions, setRegions] = useState<Region[]>([]);
+  const [loadingRegions, setLoadingRegions] = useState(false);
   const [donorName, setDonorName] = useState("");
   const [phone, setPhone] = useState("");
-  const [regionId, setRegionId] = useState("reg-arjuno");
+  const [regionId, setRegionId] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [proofImage, setProofImage] = useState("");
   const [note, setNote] = useState("");
@@ -34,6 +30,15 @@ export function DonasiModal({ isOpen, onClose, onSuccess }: DonasiModalProps) {
   useEffect(() => {
     if (!isOpen) return;
     setError("");
+    setLoadingRegions(true);
+    adminService
+      .getRegions()
+      .then((list) => {
+        setRegions(list);
+        setRegionId((current) => current || list[0]?.id || "");
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : "Gagal memuat wilayah."))
+      .finally(() => setLoadingRegions(false));
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -55,6 +60,10 @@ export function DonasiModal({ isOpen, onClose, onSuccess }: DonasiModalProps) {
     e.preventDefault();
     if (!donorName.trim() || !phone.trim()) {
       setError("Nama donatur dan nomor WhatsApp wajib diisi.");
+      return;
+    }
+    if (!regionId) {
+      setError("Wilayah penanaman belum tersedia.");
       return;
     }
     setError("");
@@ -167,13 +176,21 @@ export function DonasiModal({ isOpen, onClose, onSuccess }: DonasiModalProps) {
                 <select
                   value={regionId}
                   onChange={(e) => setRegionId(e.target.value)}
-                  className="rounded-sm border border-[#16211A]/15 bg-[#F6F5F0] px-3.5 py-2.5 font-body text-sm text-[#16211A] focus:border-[#16211A] focus:ring-0 outline-none"
+                  disabled={loadingRegions || regions.length === 0}
+                  required
+                  className="rounded-sm border border-[#16211A]/15 bg-[#F6F5F0] px-3.5 py-2.5 font-body text-sm text-[#16211A] focus:border-[#16211A] focus:ring-0 outline-none disabled:opacity-60"
                 >
-                  {REGION_OPTIONS.map((reg) => (
-                    <option key={reg.id} value={reg.id}>
-                      {reg.label}
-                    </option>
-                  ))}
+                  {loadingRegions ? (
+                    <option value="">Memuat wilayah…</option>
+                  ) : regions.length === 0 ? (
+                    <option value="">Belum ada wilayah konservasi</option>
+                  ) : (
+                    regions.map((reg) => (
+                      <option key={reg.id} value={reg.id}>
+                        {reg.name}
+                      </option>
+                    ))
+                  )}
                 </select>
               </label>
 
@@ -248,7 +265,7 @@ export function DonasiModal({ isOpen, onClose, onSuccess }: DonasiModalProps) {
 
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || regions.length === 0}
                 className="w-full bg-[#16211A] text-white py-3.5 font-headline text-sm font-bold rounded-sm transition-opacity hover:opacity-90 active:scale-95 disabled:opacity-60"
               >
                 {submitting ? "Memproses..." : "Kirim Konfirmasi Donasi"}

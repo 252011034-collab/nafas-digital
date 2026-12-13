@@ -1,4 +1,4 @@
-export type AdminTab = "overview" | "donations" | "trees" | "monitoring";
+export type AdminTab = "overview" | "donations" | "trees" | "monitoring" | "regions";
 
 export interface AdminUser {
   id: string;
@@ -76,14 +76,6 @@ export interface Region {
 
 export interface AdminSettings {
   officerPin: string;
-}
-
-export interface AdminDatabase {
-  trees: Tree[];
-  donations: Donation[];
-  monitoring: MonitoringEntry[];
-  regions: Region[];
-  settings: AdminSettings;
 }
 
 export interface DashboardStats {

@@ -43,7 +43,7 @@ export function HeroSection({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSearch(searchValue.trim() || "ND-2027-001");
+    onSearch(searchValue.trim());
   };
 
   return (
@@ -109,7 +109,7 @@ export function HeroSection({
                   onChange={(e) => onSearchValueChange(e.target.value)}
                   type="search"
                   aria-label="Masukkan ID Pohon"
-                  placeholder="Cari ID Pohon (cth: ND-2027-001)..."
+                  placeholder="Cari ID Pohon (cth: ND-2026-001)..."
                   className="w-full border-0 bg-transparent font-mono text-sm text-[#16211A] placeholder:text-[#16211A]/35 focus:ring-0 py-3"
                 />
               </div>

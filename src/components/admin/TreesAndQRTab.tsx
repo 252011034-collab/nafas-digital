@@ -63,18 +63,26 @@ export function TreesAndQRTab() {
   const hiddenQrRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
-    const [treeList, regionList] = await Promise.all([
-      adminService.getTrees(),
-      adminService.getRegions(),
-    ]);
-    setTrees(treeList);
-    setRegions(regionList);
-    setRegionId((current) => current || regionList[0]?.id || "");
+    try {
+      const [treeList, regionList] = await Promise.all([
+        adminService.getTrees(),
+        adminService.getRegions(),
+      ]);
+      setTrees(treeList);
+      setRegions(regionList);
+      setRegionId((current) => current || regionList[0]?.id || "");
+    } catch (error) {
+      setTrees([]);
+      setFeedback({
+        message: error instanceof Error ? error.message : "Gagal memuat data pohon.",
+        tone: "error",
+      });
+    }
   }, []);
 
   useEffect(() => {
     load();
-    adminService.generateTreeId().then(setTreeId);
+    adminService.generateTreeId().then(setTreeId).catch(() => undefined);
     setOrigin(
       process.env.NEXT_PUBLIC_SITE_URL ||
         (typeof window !== "undefined" ? window.location.origin : ""),
@@ -104,12 +112,17 @@ export function TreesAndQRTab() {
     );
   }, [trees, search]);
 
-  const qrUrl = `${origin}/pohon/${encodeURIComponent(treeId || "ND-2027-001")}`;
+  const qrUrl = `${origin}/pohon/${encodeURIComponent(treeId || "preview")}`;
 
   function handleGenerateId() {
     adminService.generateTreeId().then((id) => {
       setTreeId(id);
       setFeedback({ message: `ID otomatis dibuat: ${id}`, tone: "success" });
+    }).catch((error) => {
+      setFeedback({
+        message: error instanceof Error ? error.message : "Gagal membuat ID pohon.",
+        tone: "error",
+      });
     });
   }
 
@@ -167,7 +180,7 @@ export function TreesAndQRTab() {
         lat,
         lng,
         plantedAt,
-        photoSrc: photoDataUrl || "/images/tree_passport_sample.jpg",
+        photoSrc: photoDataUrl,
       });
       await load();
       const next = await adminService.generateTreeId();
@@ -193,7 +206,7 @@ export function TreesAndQRTab() {
 
   function handleDownloadPreview() {
     const canvas = qrRef.current?.querySelector("canvas");
-    if (canvas) triggerDownload(canvas, treeId || "ND-2027-001");
+    if (canvas) triggerDownload(canvas, treeId || "preview");
   }
 
   async function handleStatusChange(tree: Tree, status: TreeStatus) {
@@ -433,7 +446,7 @@ export function TreesAndQRTab() {
 
             <div className="flex flex-col items-center gap-1.5 min-w-0">
               <span className="inline-flex items-center rounded-full bg-primary text-on-primary px-4 py-1 font-mono text-mono-md tabular-nums max-w-full truncate">
-                {treeId || "ND-2027-001"}
+                {treeId || "ID-POHON"}
               </span>
               <h3 className="font-headline text-title-lg text-on-surface mt-1 break-words">
                 {species || "Nama Spesies"}

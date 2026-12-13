@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { authService, DEMO_CREDENTIALS } from "@/lib/authService";
+import { authService } from "@/lib/authService";
 
 function LoginForm() {
   const router = useRouter();
@@ -11,15 +11,18 @@ function LoginForm() {
   const rawNext = searchParams.get("next") || "/admin";
   const next = rawNext.startsWith("/admin") ? rawNext : "/admin";
 
-  const [email, setEmail] = useState(DEMO_CREDENTIALS.email);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    authService.getSession().then((session) => {
-      if (session) router.replace(next);
-    });
+    authService
+      .getSession()
+      .then((session) => {
+        if (session) router.replace(next);
+      })
+      .catch(() => undefined);
   }, [router, next]);
 
   async function handleSubmit(event: React.FormEvent) {
@@ -106,26 +109,6 @@ function LoginForm() {
             </button>
           </form>
 
-          <div className="mt-5 rounded-md bg-surface-container-low border border-outline-variant/40 px-3.5 py-3">
-            <p className="font-label text-label-sm text-on-surface">Akun demo</p>
-            <p className="font-mono text-mono-sm text-on-surface-variant mt-0.5 break-all">
-              {DEMO_CREDENTIALS.email} / {DEMO_CREDENTIALS.password}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setEmail(DEMO_CREDENTIALS.email);
-                setPassword(DEMO_CREDENTIALS.password);
-                setError("");
-              }}
-              className="mt-2 inline-flex items-center gap-1 rounded-full bg-surface-container px-3 py-1 font-label text-label-sm text-primary hover:bg-surface-container-high"
-            >
-              <span className="material-symbols-outlined text-label-lg" aria-hidden="true">
-                bolt
-              </span>
-              Isi otomatis
-            </button>
-          </div>
         </div>
 
         <div className="text-center">

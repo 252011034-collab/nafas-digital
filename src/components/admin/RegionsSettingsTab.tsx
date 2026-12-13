@@ -43,7 +43,15 @@ export function RegionsSettingsTab({
   }>({ message: "", tone: "success" });
 
   const load = useCallback(async () => {
-    setRegions(await adminService.getRegions());
+    try {
+      setRegions(await adminService.getRegions());
+    } catch (error) {
+      setRegions([]);
+      setFeedback({
+        message: error instanceof Error ? error.message : "Gagal memuat wilayah.",
+        tone: "error",
+      });
+    }
   }, []);
 
   useEffect(() => {

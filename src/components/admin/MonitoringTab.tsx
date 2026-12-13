@@ -31,13 +31,21 @@ export function MonitoringTab() {
   });
 
   const load = useCallback(async () => {
-    const [treeList, monitoring] = await Promise.all([
-      adminService.getTrees(),
-      adminService.getMonitoring(),
-    ]);
-    setTrees(treeList);
-    setEntries(monitoring);
-    setTreeId((current) => current || treeList[0]?.id || "");
+    try {
+      const [treeList, monitoring] = await Promise.all([
+        adminService.getTrees(),
+        adminService.getMonitoring(),
+      ]);
+      setTrees(treeList);
+      setEntries(monitoring);
+      setTreeId((current) => current || treeList[0]?.id || "");
+    } catch (error) {
+      setEntries([]);
+      setFeedback({
+        message: error instanceof Error ? error.message : "Gagal memuat laporan monitoring.",
+        tone: "error",
+      });
+    }
   }, []);
 
   useEffect(() => {
@@ -83,7 +91,7 @@ export function MonitoringTab() {
         heightCm: heightValue,
         condition,
         notes,
-        photoSrc: photoDataUrl || "/images/timeline_bulan_6.jpg",
+        photoSrc: photoDataUrl,
       });
       await load();
       setHeight("");
@@ -154,11 +162,15 @@ export function MonitoringTab() {
               required
               className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-accent/30"
             >
-              {trees.map((tree) => (
-                <option key={tree.id} value={tree.id}>
-                  {tree.id} — {tree.species}
-                </option>
-              ))}
+              {trees.length === 0 ? (
+                <option value="">Belum ada pohon terdaftar</option>
+              ) : (
+                trees.map((tree) => (
+                  <option key={tree.id} value={tree.id}>
+                    {tree.id} — {tree.species}
+                  </option>
+                ))
+              )}
             </select>
           </label>
 
@@ -262,12 +274,14 @@ export function MonitoringTab() {
                   key={entry.id}
                   className="rounded-lg bg-surface-container-low border border-outline-variant/40 p-3.5 flex gap-3 items-start"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={entry.photoSrc}
-                    alt={`Foto monitoring ${entry.treeId}`}
-                    className="w-20 h-20 rounded-sm object-cover shrink-0 bg-surface-container border border-outline-variant/30"
-                  />
+                  {entry.photoSrc ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={entry.photoSrc}
+                      alt={`Foto monitoring ${entry.treeId}`}
+                      className="w-20 h-20 rounded-sm object-cover shrink-0 bg-surface-container border border-outline-variant/30"
+                    />
+                  ) : null}
                   <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="min-w-0">

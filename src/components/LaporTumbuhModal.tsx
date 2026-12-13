@@ -2,19 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import type { Condition } from "./TreePassportPreview";
+import type { Condition } from "@/types/admin";
 
 interface LaporTumbuhModalProps {
   isOpen: boolean;
   defaultTreeId: string;
+  officerPin: string;
   onClose: () => void;
   onSubmitReport: (data: {
     treeId: string;
-    height: string;
+    height: number;
     condition: Condition;
     notes: string;
-    photoDataUrl: string;
-  }) => void;
+    photoSrc: string;
+  }) => Promise<void>;
 }
 
 const CONDITIONS: Condition[] = ["Sehat", "Butuh Perawatan", "Mati / Perlu Ganti"];
@@ -23,23 +24,25 @@ const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
 export function LaporTumbuhModal({
   isOpen,
   defaultTreeId,
+  officerPin,
   onClose,
   onSubmitReport,
 }: LaporTumbuhModalProps) {
-  const [pin, setPin] = useState("1234");
+  const [pin, setPin] = useState("");
   const [treeId, setTreeId] = useState(defaultTreeId);
-  const [height, setHeight] = useState("94");
+  const [height, setHeight] = useState("");
   const [condition, setCondition] = useState<Condition>("Sehat");
   const [notes, setNotes] = useState("");
   const [photoDataUrl, setPhotoDataUrl] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isOpen) {
-      setPin("1234");
+      setPin("");
       setTreeId(defaultTreeId);
-      setHeight("94");
+      setHeight("");
       setCondition("Sehat");
       setNotes("");
       setPhotoDataUrl("");
@@ -77,20 +80,37 @@ export function LaporTumbuhModal({
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (pin.trim() !== "1234") {
+    if (!officerPin) {
+      setError("PIN petugas belum diatur oleh admin.");
+      return;
+    }
+    if (pin.trim() !== officerPin) {
       setError("PIN Petugas tidak sesuai.");
       return;
     }
+    const heightValue = Number.parseFloat(height);
+    if (!Number.isFinite(heightValue) || heightValue <= 0) {
+      setError("Tinggi pohon harus lebih dari 0 cm.");
+      return;
+    }
     setError("");
-    onSubmitReport({
-      treeId: (treeId || "ND-2027-001").trim().toUpperCase(),
-      height: (height || "94").trim(),
-      condition,
-      notes: notes.trim() || "Daun tumbuh subur, tanah lembap.",
-      photoDataUrl,
-    });
+    setSubmitting(true);
+    try {
+      await onSubmitReport({
+        treeId: treeId.trim().toUpperCase(),
+        height: heightValue,
+        condition,
+        notes: notes.trim(),
+        photoSrc: photoDataUrl,
+      });
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal mengirim laporan.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -161,7 +181,7 @@ export function LaporTumbuhModal({
                     value={treeId}
                     onChange={(e) => setTreeId(e.target.value)}
                     type="text"
-                    placeholder="ND-2027-001"
+                    placeholder="ND-2026-001"
                     required
                     className="rounded-sm border border-[#16211A]/15 bg-[#F6F5F0] px-4 py-3 font-mono text-sm focus:border-[#16211A] focus:ring-0 outline-none"
                   />
@@ -266,9 +286,10 @@ export function LaporTumbuhModal({
 
               <button
                 type="submit"
-                className="w-full bg-[#16211A] text-white py-4 font-headline text-sm font-bold uppercase tracking-[0.1em] rounded-sm transition-opacity hover:opacity-90 active:scale-95 mt-4"
+                disabled={submitting}
+                className="w-full bg-[#16211A] text-white py-4 font-headline text-sm font-bold uppercase tracking-[0.1em] rounded-sm transition-opacity hover:opacity-90 active:scale-95 mt-4 disabled:opacity-60"
               >
-                Kirim Pembaruan Data
+                {submitting ? "Mengirim…" : "Kirim Pembaruan Data"}
               </button>
             </form>
           </motion.div>
