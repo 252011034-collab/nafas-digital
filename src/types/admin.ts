@@ -1,4 +1,4 @@
-export type AdminTab = "overview" | "donations" | "trees" | "monitoring" | "regions";
+export type AdminTab = "overview" | "donations" | "trees" | "monitoring";
 
 export interface AdminUser {
   id: string;
